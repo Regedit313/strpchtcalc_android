@@ -59,7 +59,6 @@ show_tokens() {
 }
 read_tokens() {
     local s
-    echo '(0 ou Entrée pour revenir)'
     read -r -p "$1 : " s || return 1
     [[ -n $s && $s != 0 ]] || return 1
     if ! [[ $s =~ ^[0-9]{1,9}$ ]]; then echo 'Tokens invalides.' >&2; return 2; fi
@@ -75,12 +74,11 @@ calc_session() {
     local start end rc s
     clear; echo 'Calcul de session'; echo
     # Zero is a valid starting balance; empty input cancels.
-    echo '(Entrée pour revenir)'
     read -r -p 'Tokens début : ' s || return
     [[ -n $s ]] || return
     if ! [[ $s =~ ^[0-9]{1,9}$ ]]; then echo 'Tokens invalides.'; pause; return; fi
     start=$((10#$s))
-    echo; read_tokens 'Tokens fin'; rc=$?
+    read_tokens 'Tokens fin'; rc=$?
     if ((rc)); then if ((rc==2)); then pause; fi; return; fi
     end=$TOKENS
     if ((end<start)); then echo 'Solde final inférieur au solde initial.'; pause; return; fi
@@ -89,7 +87,6 @@ calc_session() {
 calc_urssaf() {
     local s v
     clear; echo 'Calcul URSSAF'; echo
-    echo '(0 ou Entrée pour revenir)'
     read -r -p 'Montant (€) : ' s || return
     [[ -n $s && $s != 0 ]] || return
     s=${s/,/.}
@@ -102,12 +99,10 @@ change_setting() {
     clear; echo "$2"; echo
     if [[ $key == urssaf_rate ]]; then
         echo "Actuel : $RATE_TEXT %"; echo
-        echo '(Entrée pour revenir)'
         read -r -p 'Nouveau taux (%) : ' s || return
         [[ -n $s ]] || return
     else
         echo "Actuel : $FX_TEXT"; echo
-        echo '(0 ou Entrée pour revenir)'
         read -r -p 'Nouveau taux : ' s || return
         [[ -n $s && $s != 0 ]] || return
     fi
@@ -122,7 +117,6 @@ settings() {
     while load_settings; do
         clear; echo 'Paramètres'; echo
         echo "1) URSSAF : $RATE_TEXT %"; echo "2) USD/EUR : $FX_TEXT"; echo; echo '0) Retour'; echo
-        echo '(0 ou Entrée pour revenir)'
         read -r -p 'Choix : ' choice || return
         case $choice in 1) change_setting urssaf_rate 'Taux URSSAF';; 2) change_setting usd_to_eur 'Conversion USD/EUR';; 0|'') return;; esac
     done
@@ -134,7 +128,6 @@ main() {
     while true; do
         clear; echo 'strpchtcalc_android'; echo
         echo '1) Calcul simple'; echo '2) Calcul de session'; echo '3) Calcul URSSAF'; echo; echo '8) Paramètres'; echo '9) Setup / Update'; echo; echo '0) Quitter'; echo
-        echo '(0 ou Entrée pour quitter)'
         read -r -p 'Choix : ' choice || return
         case $choice in
             0|'') return;;

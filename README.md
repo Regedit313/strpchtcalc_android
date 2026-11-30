@@ -11,4 +11,4 @@ Un token vaut 0,05 USD. Le brut en euros est tronqué au centime, puis le net es
 
 Les paramètres sont conservés dans `strpchtcalc_data/strpchtcalc.json`, hors du dossier d'installation. Le lancement et le setup ne remplacent pas un JSON existant. Un JSON invalide est signalé sans être écrasé. Aucun historique, aucune connexion requise après installation de jq.
 
-Les indications de retour sont affichées séparément des champs de saisie. Entrée annule une saisie ; 0 annule également lorsque le champ l’indique. Un taux URSSAF nul et un solde initial nul restent acceptés.
+Entrée annule une saisie. 0 annule également dans les menus, pour le calcul simple, le solde final, le montant reçu et la conversion USD/EUR. Un taux URSSAF nul et un solde initial nul restent acceptés.
