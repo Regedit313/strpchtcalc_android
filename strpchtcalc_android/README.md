@@ -10,3 +10,5 @@ Calculateur de tokens et de cotisations URSSAF pour Termux. Installer avec zip2a
 Un token vaut 0,05 USD. Le brut en euros est tronqué au centime, puis le net est tronqué au centime ; les cotisations sont la différence (arrondi supérieur). Les calculs utilisent des entiers, sans approximation flottante. Les montants reçus acceptent deux décimales, les paramètres jusqu'à six. Virgule ou point acceptés. Les paramètres sont limités à 100 (conversion strictement positive). Les tokens acceptent jusqu'à neuf chiffres.
 
 Les paramètres sont conservés dans `strpchtcalc_data/strpchtcalc.json`, hors du dossier d'installation. Le lancement et le setup ne remplacent pas un JSON existant. Un JSON invalide est signalé sans être écrasé. Aucun historique, aucune connexion requise après installation de jq.
+
+Les indications de retour sont affichées séparément des champs de saisie. Entrée annule une saisie ; 0 annule également lorsque le champ l’indique. Un taux URSSAF nul et un solde initial nul restent acceptés.

@@ -3,7 +3,7 @@ set -u
 APP_DIR="$HOME/storage/shared/strpchtcalc_android"
 DATA_DIR="$HOME/storage/shared/strpchtcalc_data"
 JSON="$DATA_DIR/strpchtcalc.json"
-pause() { echo; read -r -p 'Appuie sur Entrée pour revenir...' _; }
+pause() { echo; read -r -p 'Appuie sur Entrée...' _; }
 # Convert a decimal to an integer with six decimal places, without floating point.
 scaled() {
     local s=${1/,/.} a b
@@ -59,14 +59,15 @@ show_tokens() {
 }
 read_tokens() {
     local s
-    read -r -p "$1 (0 ou Entrée pour revenir) : " s || return 1
+    echo '(0 ou Entrée pour revenir)'
+    read -r -p "$1 : " s || return 1
     [[ -n $s && $s != 0 ]] || return 1
-    if ! [[ $s =~ ^[0-9]{1,9}$ ]]; then echo 'Nombre de tokens invalide.' >&2; return 2; fi
+    if ! [[ $s =~ ^[0-9]{1,9}$ ]]; then echo 'Tokens invalides.' >&2; return 2; fi
     TOKENS=$((10#$s))
 }
 calc_simple() {
     clear; echo 'Calcul simple'; echo
-    read_tokens 'Nombre de tokens'; local rc=$?
+    read_tokens 'Tokens'; local rc=$?
     if ((rc)); then if ((rc==2)); then pause; fi; return; fi
     echo; show_tokens "$TOKENS"; pause
 }
@@ -74,20 +75,22 @@ calc_session() {
     local start end rc s
     clear; echo 'Calcul de session'; echo
     # Zero is a valid starting balance; empty input cancels.
-    read -r -p 'Tokens au début (Entrée pour revenir) : ' s || return
+    echo '(Entrée pour revenir)'
+    read -r -p 'Tokens début : ' s || return
     [[ -n $s ]] || return
-    if ! [[ $s =~ ^[0-9]{1,9}$ ]]; then echo 'Nombre de tokens invalide.'; pause; return; fi
+    if ! [[ $s =~ ^[0-9]{1,9}$ ]]; then echo 'Tokens invalides.'; pause; return; fi
     start=$((10#$s))
-    read_tokens 'Tokens à la fin'; rc=$?
+    echo; read_tokens 'Tokens fin'; rc=$?
     if ((rc)); then if ((rc==2)); then pause; fi; return; fi
     end=$TOKENS
-    if ((end<start)); then echo 'Le total final doit être supérieur ou égal au total initial.'; pause; return; fi
+    if ((end<start)); then echo 'Solde final inférieur au solde initial.'; pause; return; fi
     echo; echo 'SESSION'; show_tokens "$((end-start))"; echo; echo 'TOTAL'; show_tokens "$end"; pause
 }
 calc_urssaf() {
     local s v
     clear; echo 'Calcul URSSAF'; echo
-    read -r -p 'Montant reçu en euros (0 ou Entrée pour revenir) : ' s || return
+    echo '(0 ou Entrée pour revenir)'
+    read -r -p 'Montant (€) : ' s || return
     [[ -n $s && $s != 0 ]] || return
     s=${s/,/.}
     if ! [[ $s =~ ^[0-9]{1,9}(\.[0-9]{1,2})?$ ]]; then echo 'Montant invalide.'; pause; return; fi
@@ -97,8 +100,17 @@ calc_urssaf() {
 change_setting() {
     local key=$1 s v tmp
     clear; echo "$2"; echo
-    read -r -p 'Nouvelle valeur (Entrée pour revenir) : ' s || return
-    [[ -n $s ]] || return
+    if [[ $key == urssaf_rate ]]; then
+        echo "Actuel : $RATE_TEXT %"; echo
+        echo '(Entrée pour revenir)'
+        read -r -p 'Nouveau taux (%) : ' s || return
+        [[ -n $s ]] || return
+    else
+        echo "Actuel : $FX_TEXT"; echo
+        echo '(0 ou Entrée pour revenir)'
+        read -r -p 'Nouveau taux : ' s || return
+        [[ -n $s && $s != 0 ]] || return
+    fi
     v=$(scaled "$s") || { echo 'Valeur invalide.'; pause; return; }
     if ((v>100000000)) || { [[ $key == usd_to_eur ]] && ((v==0)); }; then echo 'Valeur invalide.'; pause; return; fi
     tmp=$(mktemp "$DATA_DIR/.settings.XXXXXXXX") || { echo 'Écriture impossible.'; pause; return; }
@@ -109,9 +121,10 @@ settings() {
     local choice
     while load_settings; do
         clear; echo 'Paramètres'; echo
-        echo "1) Taux URSSAF : $RATE_TEXT %"; echo "2) Conversion USD/EUR : $FX_TEXT"; echo; echo '0) Retour'
+        echo "1) URSSAF : $RATE_TEXT %"; echo "2) USD/EUR : $FX_TEXT"; echo; echo '0) Retour'; echo
+        echo '(0 ou Entrée pour revenir)'
         read -r -p 'Choix : ' choice || return
-        case $choice in 1) change_setting urssaf_rate 'Taux URSSAF (%)';; 2) change_setting usd_to_eur 'Conversion USD/EUR';; 0|'') return;; esac
+        case $choice in 1) change_setting urssaf_rate 'Taux URSSAF';; 2) change_setting usd_to_eur 'Conversion USD/EUR';; 0|'') return;; esac
     done
 }
 main() {
@@ -120,7 +133,8 @@ main() {
     if ! init_settings; then pause; fi
     while true; do
         clear; echo 'strpchtcalc_android'; echo
-        echo '1) Calcul simple'; echo '2) Calcul de session'; echo '3) Calcul URSSAF'; echo; echo '8) Paramètres'; echo '9) Setup / Update'; echo; echo '0) Quitter'
+        echo '1) Calcul simple'; echo '2) Calcul de session'; echo '3) Calcul URSSAF'; echo; echo '8) Paramètres'; echo '9) Setup / Update'; echo; echo '0) Quitter'; echo
+        echo '(0 ou Entrée pour quitter)'
         read -r -p 'Choix : ' choice || return
         case $choice in
             0|'') return;;

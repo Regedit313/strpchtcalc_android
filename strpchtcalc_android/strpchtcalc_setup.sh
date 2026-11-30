@@ -2,7 +2,7 @@
 set -u
 DATA_DIR="$HOME/storage/shared/strpchtcalc_data"
 JSON="$DATA_DIR/strpchtcalc.json"
-finish() { echo; read -r -p 'Appuie sur Entrée pour revenir...' _; exit "$1"; }
+finish() { echo; read -r -p 'Appuie sur Entrée...' _; exit "$1"; }
 clear
 echo 'strpchtcalc_android - Setup / Update'
 if [[ ! -d $HOME/storage/shared ]]; then
