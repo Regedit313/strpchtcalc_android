@@ -49,7 +49,11 @@ net_cents() { local c=$1 d=100000000 n=$((100000000-RATE)); echo "$((c/d*n + c%d
 show_euros() {
     local gross=$1 net tax
     net=$(net_cents "$gross"); tax=$((gross-net))
+    if [[ ${2:-} == red ]]; then
+        printf 'URSSAF (%s %%) : \033[31m%s €\033[0m\nNet : %s €\n' "$RATE_TEXT" "$(money "$tax")" "$(money "$net")"
+    else
     printf 'URSSAF (%s %%) : %s €\nNet : %s €\n' "$RATE_TEXT" "$(money "$tax")" "$(money "$net")"
+    fi
 }
 show_tokens() {
     local t=$1 usd gross
@@ -92,7 +96,7 @@ calc_urssaf() {
     s=${s/,/.}
     if ! [[ $s =~ ^[0-9]{1,9}(\.[0-9]{1,2})?$ ]]; then echo 'Montant invalide.'; pause; return; fi
     v=$(scaled "$s") || return
-    echo; printf 'Montant reçu : %s €\n' "$(money "$((v/10000))")"; show_euros "$((v/10000))"; pause
+    echo; printf 'Montant reçu : %s €\n' "$(money "$((v/10000))")"; show_euros "$((v/10000))" red; pause
 }
 change_setting() {
     local key=$1 s v tmp
