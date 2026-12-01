@@ -54,7 +54,7 @@ show_euros() {
 show_tokens() {
     local t=$1 usd gross
     usd=$((t*5)); gross=$((usd*FX/1000000))
-    printf 'Tokens : %s\nDollars : %s $\nEuros (1 $ = %s €) : %s €\n' "$t" "$(money "$usd")" "$FX_TEXT" "$(money "$gross")"
+    printf 'Tokens : %s\nDollars : %s $\nEuros (1 $ = %s €) : \033[32m%s €\033[0m\n' "$t" "$(money "$usd")" "$FX_TEXT" "$(money "$gross")"
     show_euros "$gross"
 }
 read_tokens() {
