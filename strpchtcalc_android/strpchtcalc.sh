@@ -127,6 +127,11 @@ main() {
     if ! init_settings; then pause; fi
     while true; do
         clear; echo 'strpchtcalc_android'; echo
+        if load_settings; then
+            printf '1 $ = %s €\nURSSAF : %s %%\n\n' "$FX_TEXT" "$RATE_TEXT"
+        else
+            echo 'Taux indisponibles.'; echo
+        fi
         echo '1) Calcul simple'; echo '2) Calcul de session'; echo '3) Calcul URSSAF'; echo; echo '8) Paramètres'; echo '9) Setup / Update'; echo; echo '0) Quitter'; echo
         read -r -p 'Choix : ' choice || return
         case $choice in
